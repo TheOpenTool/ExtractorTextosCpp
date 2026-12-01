@@ -69,13 +69,23 @@ def escanear(src):
     return ''.join(out), literales
 
 
-def buscar_llamadas(mascara, nombres):
-    """Posiciones (inicio_nombre, nombre, indice_parentesis) de las llamadas."""
-    if not nombres:
-        return []
-    alternativas = '|'.join(re.escape(x) for x in sorted(nombres, key=len, reverse=True))
-    patron = re.compile(r'(?<![\w:.>])(' + alternativas + r')\s*\(')
-    return [(m.start(), m.group(1), m.end() - 1) for m in patron.finditer(mascara)]
+def buscar_llamadas(mascara, nombres, miembros=()):
+    """Posiciones (inicio_nombre, nombre, indice_parentesis) de las llamadas.
+
+    nombres: funciones libres o calificadas ("ImGui::Text"); no se toman como
+    metodo de un objeto. miembros: metodos que se buscan SOLO como llamada a
+    un objeto ("obj.f(" o "ptr->f(").
+    """
+    llamadas = []
+    if nombres:
+        alternativas = '|'.join(re.escape(x) for x in sorted(nombres, key=len, reverse=True))
+        patron = re.compile(r'(?<![\w:.>])(' + alternativas + r')\s*\(')
+        llamadas += [(m.start(1), m.group(1), m.end() - 1) for m in patron.finditer(mascara)]
+    if miembros:
+        alternativas = '|'.join(re.escape(x) for x in sorted(miembros, key=len, reverse=True))
+        patron = re.compile(r'(?:\.|->)\s*(' + alternativas + r')\s*\(')
+        llamadas += [(m.start(1), m.group(1), m.end() - 1) for m in patron.finditer(mascara)]
+    return sorted(llamadas)
 
 
 def separar_argumentos(mascara, apertura):

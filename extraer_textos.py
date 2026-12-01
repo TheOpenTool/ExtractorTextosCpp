@@ -77,7 +77,9 @@ def analizar(ruta, cfg):
     excluir = [re.compile(x) for x in cfg.get('excluir', [])]
     minimo = cfg.get('minimo_letras', 2)
     hallazgos, revisar, ids = [], [], []
-    for inicio, funcion, apertura in lexico.buscar_llamadas(mascara, funciones.keys()):
+    libres = [n for n, r in funciones.items() if not r.get('miembro')]
+    miembros = [n for n, r in funciones.items() if r.get('miembro')]
+    for inicio, funcion, apertura in lexico.buscar_llamadas(mascara, libres, miembros):
         regla = funciones[funcion]
         args, _ = lexico.separar_argumentos(mascara, apertura)
         k = regla.get('arg', 0)

@@ -79,7 +79,7 @@ Ver `ejemplos/config_imgui.json`. Claves:
 | `reutilizar_sin_tildes` | Reutiliza una entrada existente aunque difiera en tildes, mayúsculas o espacios (útil tras normalizar el bloque 0) |
 | `max_palabras_nombre` | Palabras del texto que forman el nombre de la entrada |
 | `textos` | Formato del archivo: `prefijo_entrada`, regex `inicio_bloque` (grupo 1 = número), regex `fin_bloque`, `ancho_maximo` |
-| `funciones` | Función → `{"tipo": ..., "arg": índice}` (arg 0 por defecto) |
+| `funciones` | Función → `{"tipo": ..., "arg": índice, "miembro": bool}` (arg 0 por defecto; `miembro: true` busca solo `obj.f(` / `ptr->f(`) |
 | `plantillas` | Expresión de reemplazo por tipo; `{nombre}`, `{sufijo}`, `{original}` |
 
 Tipos de función:
