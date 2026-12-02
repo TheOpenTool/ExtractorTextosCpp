@@ -134,6 +134,32 @@ class ArchivoTextos:
             # antes de la linea de cierre del bloque
             b.items.insert(len(b.items) - 1, ('entrada', entrada))
 
+    def nuevo_idioma(self, codigo, nombre, plantilla):
+        """Agrega al final un bloque con las mismas entradas vacias. 'plantilla'
+        arma la linea de idioma con {numero}, {codigo} y {nombre}; la linea del
+        ultimo bloque que empieza igual que la plantilla se reemplaza."""
+        ultimo = self.bloques[-1]
+        numero = len(self.bloques)
+        prefijo = plantilla.split('{', 1)[0]
+        nuevo = Bloque(numero)
+        for tipo, x in ultimo.items:
+            if tipo == 'entrada':
+                nuevo.items.append(('entrada', Entrada(x.nombre, ['""'])))
+                continue
+            m = self.re_inicio.match(x)
+            if m:
+                x = x[:m.start(1)] + str(numero) + x[m.end(1):]
+            elif prefijo and x.lstrip().startswith(prefijo):
+                x = plantilla.format(numero=numero, codigo=codigo, nombre=nombre)
+            nuevo.items.append(('linea', x))
+        # Lo que seguia al ultimo bloque (fin de archivo) pasa detras del nuevo;
+        # entre los dos va el mismo separador que entre los bloques anteriores.
+        separador = [l for (d, l) in self.entre if d == numero - 2] if numero >= 2 else ['']
+        self.entre = [((numero if d == numero - 1 else d), l) for (d, l) in self.entre]
+        self.entre.extend((numero - 1, l) for l in separador)
+        self.bloques.append(nuevo)
+        return numero
+
     def renombrar(self, viejo, nuevo):
         for b in self.bloques:
             for t, e in b.items:

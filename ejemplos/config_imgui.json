@@ -13,7 +13,8 @@
     "prefijo_entrada": "TEXTO",
     "inicio_bloque": "^#if TEXTOS_BLOQUE < 0 \\|\\| TEXTOS_BLOQUE == (\\d+)",
     "fin_bloque": "^#endif",
-    "ancho_maximo": 100
+    "ancho_maximo": 100,
+    "plantilla_idioma": "IDIOMA({numero}, \"{codigo}\", \"{nombre}\")"
   },
   "plantillas": {
     "texto": "Localizacion::tr(Texto::{nombre})",

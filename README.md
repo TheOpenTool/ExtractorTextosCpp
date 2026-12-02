@@ -49,6 +49,9 @@ python3 extraer_textos.py --config cfg.json src/Gui/*.cpp --aplicar --raiz src
 # Lo que falta traducir en el bloque 1, como JSON {nombre: texto del bloque 0}
 python3 extraer_textos.py --config cfg.json --pendientes 1 > pendientes.json
 
+# Agregar un idioma: bloque nuevo al final con las entradas vacias
+python3 extraer_textos.py --config cfg.json --nuevo-idioma pt "Português"
+
 # Cargar las traducciones (JSON {nombre: texto}) en el bloque 1
 python3 extraer_textos.py --config cfg.json --traducciones en.json --bloque 1
 
@@ -78,7 +81,7 @@ Ver `ejemplos/config_imgui.json`. Claves:
 | `ancho_codigo` | Largo máximo de línea: si el reemplazo lo supera, la expresión pasa a la línea siguiente |
 | `reutilizar_sin_tildes` | Reutiliza una entrada existente aunque difiera en tildes, mayúsculas o espacios (útil tras normalizar el bloque 0) |
 | `max_palabras_nombre` | Palabras del texto que forman el nombre de la entrada |
-| `textos` | Formato del archivo: `prefijo_entrada`, regex `inicio_bloque` (grupo 1 = número), regex `fin_bloque`, `ancho_maximo` |
+| `textos` | Formato del archivo: `prefijo_entrada`, regex `inicio_bloque` (grupo 1 = número), regex `fin_bloque`, `ancho_maximo` y, para `--nuevo-idioma`, `plantilla_idioma` (p. ej. `IDIOMA({numero}, "{codigo}", "{nombre}")`) |
 | `funciones` | Función → `{"tipo": ..., "arg": índice, "miembro": bool}` (arg 0 por defecto; `miembro: true` busca solo `obj.f(` / `ptr->f(`) |
 | `plantillas` | Expresión de reemplazo por tipo; `{nombre}`, `{sufijo}`, `{original}` |
 

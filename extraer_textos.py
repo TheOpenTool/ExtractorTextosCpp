@@ -6,6 +6,7 @@ Uso:
     extraer_textos.py --config <cfg.json> <archivos...> [--aplicar]
     extraer_textos.py --config <cfg.json> --pendientes <N>
     extraer_textos.py --config <cfg.json> --traducciones <trad.json> --bloque <N>
+    extraer_textos.py --config <cfg.json> --nuevo-idioma <codigo> <nombre>
     extraer_textos.py --config <cfg.json> --verificar [--raiz <dir>]
 
 Modos:
@@ -21,6 +22,9 @@ Modos:
     --traducciones F    carga un JSON {nombre: texto} en el bloque --bloque N.
                         Rechaza un texto cuyos % de formato no coinciden con los
                         del bloque 0.
+    --nuevo-idioma C N  agrega al final un bloque de idioma (codigo C, nombre N)
+                        con las mismas entradas vacias; la linea de idioma sale
+                        de textos.plantilla_idioma.
     --agregar N T       agrega a mano la entrada N con el texto T en el bloque 0
                         (para los casos que hay que reemplazar a mano).
     --renombrar V N     renombra la entrada V a N en todos los bloques y, con
@@ -332,6 +336,8 @@ def main():
                     help='renombra la entrada en todos los bloques y en el codigo de --raiz')
     ap.add_argument('--quitar', metavar='NOMBRE',
                     help='quita la entrada de todos los bloques (falla si el codigo la usa, con --raiz)')
+    ap.add_argument('--nuevo-idioma', nargs=2, metavar=('CODIGO', 'NOMBRE'),
+                    help='agrega al final un bloque de idioma con las entradas vacias')
     ap.add_argument('--raiz', help='carpeta de codigo para los avisos y la verificacion')
     args = ap.parse_args()
     cfg = cargar_config(args.config)
@@ -339,6 +345,15 @@ def main():
         textos = ArchivoTextos(cfg['archivo_textos'], cfg['textos'])
         print(json.dumps(textos.pendientes(args.pendientes), ensure_ascii=False, indent=1))
         return 0
+    if args.nuevo_idioma:
+        plantilla = cfg['textos'].get('plantilla_idioma')
+        if not plantilla:
+            raise SystemExit('--nuevo-idioma necesita textos.plantilla_idioma en la configuracion')
+        textos = ArchivoTextos(cfg['archivo_textos'], cfg['textos'])
+        numero = textos.nuevo_idioma(args.nuevo_idioma[0], args.nuevo_idioma[1], plantilla)
+        textos.escribir()
+        print('bloque %d agregado' % numero)
+        return modo_verificar(args, cfg)
     if args.traducciones:
         if args.bloque is None:
             raise SystemExit('--traducciones necesita --bloque N')
